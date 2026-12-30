@@ -8,4 +8,5 @@ Le frigo, les repas et les courses de la famille. Un seul `index.html`, sans fra
 - Un membre simple lit tout et n'écrit que dans les courses. Un admin gère tout. C'est vérifié côté serveur.
 - Chaque modification part objet par objet ; en cas de conflit sur le même objet, la dernière écriture gagne.
 
-Ne jamais mettre de lien personnel dans ce dépôt.
+**Ne jamais mettre de lien personnel dans ce dépôt.**
+- `p` = pour combien de personnes (produits, repas, articles). « 3 parts de … » et « … pour 4 » sont compris à la saisie. Un ingrédient manque si le stock, moins les repas prévus avant, ne couvre pas le repas.

@@ -89,6 +89,7 @@ nav svg{padding:4px 14px;width:54px;height:32px;border-radius:16px}
 dialog{border:0;padding:0;color:var(--ink);background:var(--card);width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#1f0d1ea8}
 dialog form{padding:20px 18px 24px;display:grid;gap:14px}
+.row .lb{flex:1}
 dialog .top{display:flex;align-items:center;gap:12px}dialog h2{font-size:24px;flex:1}
 dialog p{margin:0}
 .lb{display:grid;gap:6px;font-weight:600;font-size:15px}
@@ -115,6 +116,7 @@ header nav{order:1}#me{order:2}
 dialog{margin:auto;max-width:560px;border-radius:26px}#toast{bottom:24px}
 }
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+.pp{display:inline-flex;align-items:center;gap:4px;font-weight:600}.pp span{min-width:112px;text-align:center}
 #st{background:var(--au);color:#fff;text-align:center;padding:8px 16px;font-size:15px;font-weight:600}
 .box{background:var(--soft);border-radius:18px;padding:14px;display:grid;gap:10px}.box input{font-size:15px}
 .code{font:800 22px/1.2 Gabarito,sans-serif;letter-spacing:.06em}
@@ -172,8 +174,14 @@ const CAT={leg:'Légumes',fru:'Fruits',via:'Viandes et charcuterie',poi:'Poisson
 /* ordre important : les mots composés d'abord */
 const KW=[['pla','reste soupe lasagne gratin quiche pizza ratatouille curry blanquette bolognaise puree plat couscous paella hachis'],['epi','riz pate spaghetti farine sucre sel huile vinaigre moutarde ketchup lentille conserve sauce cafe the chocolat miel confiture cereale semoule bouillon epice lait-de-coco chapelure mayonnaise'],['pai','pain baguette brioche feuilletee brisee croissant tortilla wrap'],['oeu','oeuf'],['via','poulet boeuf porc steak jambon lardon saucisse veau agneau dinde canard merguez viande chorizo roti saucisson bacon foie filet cote escalope'],['poi','saumon poisson cabillaud thon crevette moule truite colin sardine dorade surimi'],['lai','lait beurre creme yaourt fromage comte mozzarella parmesan emmental feta chevre skyr camembert ricotta mascarpone gruyere'],['leg','carotte tomate salade courgette poireau oignon ail pomme-de-terre patate haricot petit-pois poivron aubergine epinard brocoli chou champignon concombre radis endive navet courge potiron potimarron avocat echalote persil basilic celeri fenouil betterave'],['fru','pomme poire banane orange citron fraise framboise raisin kiwi clementine mangue ananas peche abricot melon cerise fruit'],['boi','eau jus vin biere coca sirop soda limonade cidre']].map(([c,w])=>[c,w.split(' ').map(x=>norm(x.replace(/-/g,' ')))]);
 const guess=n=>{const s=' '+norm(n)+' ';if(/ pate (brisee|feuilletee|sablee|a pizza|a tarte) /.test(s))return'pai';for(const w of ['pomme de terre','lait de coco','petit poi'])if(s.includes(' '+norm(w)+' '))return w==='lait de coco'?'epi':'leg';let best='aut',at=99;for(const[c,ws]of KW)for(const w of ws){const i=s.indexOf(' '+w+' ');if(i>=0&&i<at){at=i;best=c}}return best};
+/* p = pour combien de personnes (0 : non précisé) ; « 3 parts » le dit déjà */
+const isP=u=>/^parts?$/.test(u||''),pers=x=>isP(x.u)?x.q:x.p||0,demi=n=>Math.round(n*2)/2,fr=n=>String(n).replace('.',',');
+const pour=x=>isP(x.u)||!x.p?'':`pour ${fr(x.p)}`;
+let PREF={q:4,m:4};try{PREF={...PREF,...JSON.parse(localStorage.getItem('kkm-pers'))}}catch(e){}
+const pref=()=>{try{localStorage.setItem('kkm-pers',JSON.stringify(PREF))}catch(e){}};
+const pas=(v,t,c='')=>`<div class="pp ${c}"><button type="button" class="ico" data-a="pp" data-t="${t}" data-n="-1" aria-label="Une personne de moins">${I(P.minus)}</button><span>${v?`${fr(v)} personne${v>1?'s':''}`:'non précisé'}</span><button type="button" class="ico" data-a="pp" data-t="${t}" data-n="1" aria-label="Une personne de plus">${I(P.plus)}</button></div>`;
 /* « 500 g de carottes » devient quantité, unité, nom */
-const parse=t=>{t=t.trim();const m=/^(\d+(?:[.,]\d+)?)\s*(?:(kg|g|cl|ml|l|litres?|paquets?|bo[iî]tes?|parts?|tranches?|bouteilles?|sachets?|pots?)\b\.?)?\s*(?:de\s+|d['’]\s*)?(.+)$/i.exec(t);let q=1,u='',n=t;if(m){q=+m[1].replace(',','.')||1;u=(m[2]||'').toLowerCase();n=m[3]}return{n:n.charAt(0).toUpperCase()+n.slice(1),q,u}};
+const parse=t=>{t=t.trim();let p;const z=/^(.+?)\s+pour\s+(\d{1,2})(?:\s*(?:pers\w*\.?|parts?))?$/i.exec(t);if(z){t=z[1];p=+z[2]}const m=/^(\d+(?:[.,]\d+)?)\s*(?:(kg|g|cl|ml|l|litres?|paquets?|bo[iî]tes?|parts?|tranches?|bouteilles?|sachets?|pots?)\b\.?)?\s*(?:de\s+|d['’]\s*)?(.+)$/i.exec(t);let q=1,u='',n=t;if(m){q=+m[1].replace(',','.')||1;u=(m[2]||'').toLowerCase();n=m[3]}if(isP(u))p=q;return{n:n.charAt(0).toUpperCase()+n.slice(1),q,u,...(p?{p}:{})}};
 const ql=x=>{const q=String(x.q).replace('.',',');return x.u?`${q} ${x.u}`:x.q>1?'× '+q:''};
 const step=x=>/^(g|ml)$/.test(x.u)?50:/^(kg|l|litres?)$/.test(x.u)?.5:/^cl$/.test(x.u)?10:1;
 /* icônes d'interface */
@@ -191,11 +199,12 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,cle,rev,pend}))}
 const say=(m,undo)=>{const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?'<button data-a="undo">Annuler</button>':''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)};
 /* tout ce qui arrive du serveur est remis en forme avant d'entrer dans S */
 const tx=(x,n=80)=>typeof x==='string'?x.slice(0,n):'',day=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:'',ref=x=>/^[a-z0-9]{1,24}$/.test(x)?x:'',num=x=>Number.isFinite(+x)&&+x>0?+x:1;
+const np=x=>+x>0?Math.min(99,demi(+x)):0;
 const cat=(c,n)=>CAT[c]?c:guess(n);
 const NET={loc:d=>({n:tx(d.n,40)||'?',t:/^[fcp]$/.test(d.t)?d.t:'f',o:+d.o||0}),lst:d=>({n:tx(d.n,40)||'?',o:+d.o||0}),
-item:d=>({n:tx(d.n)||'?',q:num(d.q),u:tx(d.u,12),loc:ref(d.loc),cat:cat(d.cat,tx(d.n)),exp:day(d.exp),fz:day(d.fz)}),
-meal:d=>({d:day(d.d)||T0,s:d.s==='midi'?'midi':'soir',n:tx(d.n)||'?',ing:(Array.isArray(d.ing)?d.ing:[]).slice(0,40).map(x=>tx(x)).filter(Boolean),ok:!!d.ok}),
-shop:d=>({n:tx(d.n)||'?',q:num(d.q),u:tx(d.u,12),l:ref(d.l),by:tx(d.by,30)||'?',ok:!!d.ok})};
+item:d=>({n:tx(d.n)||'?',q:num(d.q),u:tx(d.u,12),loc:ref(d.loc),p:np(d.p),cat:cat(d.cat,tx(d.n)),exp:day(d.exp),fz:day(d.fz)}),
+meal:d=>({d:day(d.d)||T0,s:d.s==='midi'?'midi':'soir',n:tx(d.n)||'?',p:np(d.p),ing:(Array.isArray(d.ing)?d.ing:[]).slice(0,40).map(x=>tx(x)).filter(Boolean),ok:!!d.ok}),
+shop:d=>({n:tx(d.n)||'?',q:num(d.q),u:tx(d.u,12),p:np(d.p),l:ref(d.l),by:tx(d.by,30)||'?',ok:!!d.ok})};
 const poser=({k,id,d})=>{const L=S[ARR[k]];if(!L||!ref(id))return;const i=L.findIndex(x=>x.id===id);if(!d){if(i>=0)L.splice(i,1);return}const x={id,...NET[k](d)};i<0?L.push(x):L[i]=x};
 const trier=()=>{for(const a of['locs','lists'])S[a].sort((x,y)=>x.o-y.o)};
 /* une action : on compare avant et après, seuls les objets touchés partent au serveur */
@@ -231,10 +240,18 @@ async function sync(){
 const adm=()=>S.me.adm;
 const has=n=>S.items.find(i=>norm(i.n)===norm(n));
 const wanted=n=>S.shop.find(i=>norm(i.n)===norm(n)&&!i.ok);
-const missing=m=>m.ing.filter(n=>!has(n));
+const tous=n=>S.items.filter(i=>norm(i.n)===norm(n)).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9'));
+const rang=m=>m.d+(m.s==='midi'?0:1)+(m.id||'~');
+/* personnes non couvertes pour cet ingrédient, une fois servis les repas prévus avant */
+const manque=(m,n)=>{const L=tous(n);if(!L.length)return m.p||1;if(!m.p||L.some(i=>!pers(i)))return 0;
+  const avant=S.meals.filter(x=>!x.ok&&x.id!==m.id&&x.d>=today()&&rang(x)<rang(m)&&x.ing.some(y=>norm(y)===norm(n))).reduce((t,x)=>t+(x.p||0),0);
+  return Math.max(0,demi(m.p-Math.max(0,L.reduce((t,i)=>t+pers(i),0)-avant)))};
+const missing=m=>m.ing.filter(n=>manque(m,n)>0);
+/* total à acheter pour tous les repas à venir */
+const besoin=n=>S.meals.filter(x=>!x.ok&&x.d>=today()&&x.ing.some(y=>norm(y)===norm(n))).reduce((t,x)=>t+(x.p?manque(x,n):0),0);
 const by=(L,id)=>L.find(x=>x.id===id);
 const exp=i=>{if(!i.exp)return'';const n=diff(i.exp);return n<0?'Date passée':n===0?'Aujourd’hui':n===1?'Demain':n<=3?`${n} jours`:''};
-const addShop=(t,l,name)=>{const p=parse(t),o=S.shop.find(x=>x.l===l&&!x.ok&&norm(x.n)===norm(p.n));if(o){if(o.u===p.u&&p.q>1)o.q=Math.max(o.q,p.q);return false}S.shop.push({id:uid(),...p,l,by:name,ok:false});return true};
+const addShop=(t,l,name,pp=0)=>{const p={p:pp,...parse(t)},o=S.shop.find(x=>x.l===l&&!x.ok&&norm(x.n)===norm(p.n));if(o){if(o.u===p.u&&p.q>1)o.q=Math.max(o.q,p.q);if(p.p>o.p)o.p=p.p;return false}S.shop.push({id:uid(),...p,l,by:name,ok:false});return true};
 
 /* écrans */
 function plate(m){
@@ -253,8 +270,8 @@ function repas(){
   const days=[...Array(8)].map((_,i)=>plus(from,i));
   const slot=(d,s)=>{const L=S.meals.filter(m=>m.d===d&&m.s===s),lab=s==='midi'?'Midi':'Soir';
     if(!L.length)return adm()?`<button class="slot no" data-a="meal" data-d="${d}" data-s="${s}"><span>${lab}</span>${I(P.plus,18)}</button>`:`<div class="slot no"><span>${lab} : rien de prévu</span></div>`;
-    return L.map(m=>{const k=m.ok?[]:missing(m);return `<button class="slot ${m.ok?'ok':''}" data-a="see" data-id="${m.id}"><span><small>${lab}</small><strong>${esc(m.n)}</strong></span>${k.length?`<span class="miss" style="flex:none">manque ${k.length}</span>`:''}</button>`}).join('')};
-  return `<section class="hero"><div class="in"><div><p style="margin:0 0 6px;font-weight:700">${esc(when)}</p><h1>${now?esc(now.n):'Kes kon mange ?'}</h1><p>${esc(line)}</p>
+    return L.map(m=>{const k=m.ok?[]:missing(m);return `<button class="slot ${m.ok?'ok':''}" data-a="see" data-id="${m.id}"><span><small>${lab}${m.p?`, pour ${fr(m.p)}`:''}</small><strong>${esc(m.n)}</strong></span>${k.length?`<span class="miss" style="flex:none">manque ${k.length}</span>`:''}</button>`}).join('')};
+  return `<section class="hero"><div class="in"><div><p style="margin:0 0 6px;font-weight:700">${esc(when)}${now?.p?`, pour ${fr(now.p)}`:''}</p><h1>${now?esc(now.n):'Kes kon mange ?'}</h1><p>${esc(line)}</p>
 <div class="acts">${now?`<button class="btn" data-a="see" data-id="${now.id}">Voir le repas</button>`:adm()?`<button class="btn" data-a="meal" data-d="${T}" data-s="${slotNow}">Prévoir un repas</button>`:''}${now&&adm()?`<button class="btn alt" data-a="meal" data-d="${T}" data-s="soir">${I(P.plus,18)}Prévoir</button>`:''}</div></div>${plate(now)}</div></section>
 <div class="in"><div class="bar"><h2>${from===T?'Les prochains jours':`À partir du ${fmt(from,{day:'numeric',month:'long'})}`}</h2>${from!==T?'<button class="btn alt" data-a="week0">Aujourd’hui</button>':''}<button class="ico" data-a="week" data-n="-8" aria-label="Jours précédents">${I(P.l)}</button><button class="ico" data-a="week" data-n="8" aria-label="Jours suivants">${I(P.r)}</button></div>
 <div class="days">${days.map(d=>`<div class="day ${d===T?'now':''}"><div>${fmt(d,{weekday:'short'})}<b>${dt(d).getDate()}</b></div><div class="slots">${slot(d,'midi')}${slot(d,'soir')}</div></div>`).join('')}</div>${foot()}</div>`}
@@ -262,16 +279,16 @@ function frigo(){
     const L=by(S.locs,loc)||S.locs[0];loc=L.id;const its=S.items.filter(i=>i.loc===loc).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')||a.n.localeCompare(b.n,'fr'));
   const vite=L.t==='f'?its.filter(i=>i.exp&&diff(i.exp)<=3):[],rest=its.filter(i=>!vite.includes(i));
   const G=[['À manger vite',vite,'vite'],...Object.keys(CAT).map(c=>[CAT[c],rest.filter(i=>i.cat===c),''])].filter(g=>g[1].length);
-  const tile=i=>`<button class="it" data-a="item" data-id="${i.id}">${art(i.n,i.cat)}<b>${esc(i.n)}</b>${ql(i)?`<small>${esc(ql(i))}</small>`:''}${L.t==='f'&&exp(i)?`<span class="miss">${exp(i)}</span>`:L.t==='c'&&i.fz?`<small>depuis le ${fmt(i.fz,{day:'numeric',month:'short'})}</small>`:''}</button>`;
+  const tile=i=>`<button class="it" data-a="item" data-id="${i.id}">${art(i.n,i.cat)}<b>${esc(i.n)}</b>${ql(i)?`<small>${esc(ql(i))}</small>`:''}${pour(i)?`<small>${pour(i)}</small>`:!pers(i)&&adm()?'<small>pour ?</small>':''}${L.t==='f'&&exp(i)?`<span class="miss">${exp(i)}</span>`:L.t==='c'&&i.fz?`<small>depuis le ${fmt(i.fz,{day:'numeric',month:'short'})}</small>`:''}</button>`;
   return `<div class="in"><div class="bar"><h2>Ce qu’on a</h2></div><div class="seg">${S.locs.map(l=>`<button data-a="loc" data-id="${l.id}" aria-pressed="${l.id===loc}">${esc(l.n)} (${S.items.filter(i=>i.loc===l.id).length})</button>`).join('')}${adm()?`<button data-a="newloc" aria-label="Ajouter un frigo ou un congélateur">${I(P.plus,18)}</button>`:''}</div>
-${adm()?`<form class="add" data-f="item"><input id="qi" autocomplete="off" enterkeyhint="done" placeholder="Ajouter, par exemple : 6 œufs" aria-label="Ajouter dans ${esc(L.n)}"><button class="btn" aria-label="Ajouter">${I(P.plus)}</button></form>`:'<div style="height:16px"></div>'}
+${adm()?`<form class="add" data-f="item"><input id="qi" autocomplete="off" enterkeyhint="done" placeholder="Ajouter, par exemple : 6 œufs" aria-label="Ajouter dans ${esc(L.n)}"><button class="btn" aria-label="Ajouter">${I(P.plus)}</button></form><div class="row" style="margin:-6px 0 14px;font-weight:600">Pour ${pas(PREF.q,'q')}</div>`:'<div style="height:16px"></div>'}
 <div class="fridge ${L.t==='c'?'ice':''}"><div class="cav">${G.map(([t,a,c])=>`<section class="shelf ${c}"><h3>${esc(t)}</h3><div class="its">${a.map(tile).join('')}</div><div class="glass"></div></section>`).join('')||`<div class="empty">${ART.aut}<h3>C’est vide ici</h3><p>${adm()?'Écris ce que tu as juste au-dessus, avec la quantité si tu veux.':'Rien n’a encore été rangé ici.'}</p></div>`}</div></div>${foot()}</div>`}
 function courses(){
   const L=by(S.lists,lst)||S.lists[0];lst=L.id;const all=S.shop.filter(x=>x.l===lst),todo=all.filter(x=>!x.ok),ok=all.filter(x=>x.ok);
-  const li=x=>`<li><label><input type="checkbox" data-c="${x.id}" ${x.ok?'checked':''}><span>${esc(x.n)}${ql(x)?`<small>${esc(ql(x))}</small>`:''}</span></label><span class="by" title="Ajouté par ${esc(x.by)}">${esc((x.by||'?')[0].toUpperCase())}</span><button class="ico" style="background:none" data-a="shop" data-id="${x.id}" aria-label="Modifier ${esc(x.n)}">${I(P.pen,18)}</button></li>`;
+  const li=x=>`<li><label><input type="checkbox" data-c="${x.id}" ${x.ok?'checked':''}><span>${esc(x.n)}${ql(x)||pour(x)?`<small>${esc([ql(x),pour(x)].filter(Boolean).join(', '))}</small>`:''}</span></label><span class="by" title="Ajouté par ${esc(x.by)}">${esc((x.by||'?')[0].toUpperCase())}</span><button class="ico" style="background:none" data-a="shop" data-id="${x.id}" aria-label="Modifier ${esc(x.n)}">${I(P.pen,18)}</button></li>`;
   const G=Object.keys(CAT).map(c=>[c,todo.filter(x=>(x.cat||guess(x.n))===c)]).filter(g=>g[1].length);
   return `<div class="in"><div class="bar"><h2>À acheter</h2></div><div class="seg">${S.lists.map(l=>`<button data-a="lst" data-id="${l.id}" aria-pressed="${l.id===lst}">${esc(l.n)} (${S.shop.filter(x=>x.l===l.id&&!x.ok).length})</button>`).join('')}${adm()?`<button data-a="newlst" aria-label="Créer une liste">${I(P.plus,18)}</button>`:''}</div>
-<form class="add" data-f="shop"><input id="qs" autocomplete="off" enterkeyhint="done" placeholder="Il faut acheter…" aria-label="Ajouter à ${esc(L.n)}"><button class="btn" aria-label="Ajouter">${I(P.plus)}</button></form>
+<form class="add" data-f="shop"><input id="qs" autocomplete="off" enterkeyhint="done" placeholder="Il faut acheter…" aria-label="Ajouter à ${esc(L.n)}"><button class="btn" aria-label="Ajouter">${I(P.plus)}</button></form><div class="row" style="margin:-6px 0 14px;font-weight:600">Pour ${pas(PREF.q,'q')}</div>
 <div class="cols">${G.map(([c,a])=>`<section><h3 style="display:flex;align-items:center;gap:8px;padding-bottom:6px">${ART[c].replace('class="c"','width="30" height="30"')}${CAT[c]}</h3><ul class="lst">${a.map(li).join('')}</ul></section>`).join('')}</div>
 ${!todo.length?`<div class="empty">${ART.aut}<h3>${ok.length?'Tout est dans le panier':'La liste est vide'}</h3><p>${ok.length?'':'Tout le monde peut y ajouter quelque chose.'}</p></div>`:''}
 ${ok.length?`<div class="bar" style="padding-top:8px"><h3 style="margin-right:auto;font-size:20px">Dans le panier (${ok.length})</h3><button class="btn" data-a="put">${adm()?'Ranger à la maison':'Vider le panier'}</button></div><ul class="lst">${ok.map(li).join('')}</ul>`:''}${foot()}</div>`}
@@ -295,26 +312,30 @@ const membres=async()=>{const d=D;try{const m=await rpc('kkm_membres',{});if(D==
 const garde=()=>{const a=$('#pn')?.value;if(a!=null){D.pn=a;D.pr=$('#pr').value}};
 const drawers={
 item(){const i=D.x,L=by(S.locs,i.loc),o=S.locs.filter(l=>l.id!==i.loc);
-  if(!adm())return sheet('none',i.n,`<p>${esc([L.n,ql(i),i.exp?'à manger avant le '+fmt(i.exp,{day:'numeric',month:'long'}):''].filter(Boolean).join(', '))}</p>`);
+  if(!adm())return sheet('none',i.n,`<p>${esc([L.n,ql(i),pour(i),i.exp?'à manger avant le '+fmt(i.exp,{day:'numeric',month:'long'}):''].filter(Boolean).join(', '))}</p>`);
   const many=i.q>step(i);
   sheet('edit',i.n,`<div class="row" style="justify-content:center">${art(i.n,i.cat).replace('class="c"','width="84" height="84"')}<div class="qty"><button type="button" class="ico" data-a="q" data-n="-1" aria-label="Moins">${I(P.minus)}</button><span>${esc(String(i.q).replace('.',',')+(i.u?' '+i.u:''))}</span><button type="button" class="ico" data-a="q" data-n="1" aria-label="Plus">${I(P.plus)}</button></div></div>
+${isP(i.u)?'':`<div class="row"><span class="lb">Pour combien ?</span>${pas(i.p,'x')}</div>`}
 ${many?`<label class="lb">Quantité à déplacer<input class="f" id="mq" type="number" inputmode="decimal" min="0" step="any" max="${i.q}" value="${i.q}"></label>`:''}
 <div class="chips">${o.map(l=>`<button type="button" class="btn" style="flex:1 1 200px" data-a="move" data-id="${l.id}">${l.t==='c'?I(P.ice,20):''}Passer au ${esc(l.n.toLowerCase())}</button>`).join('')}</div>
 <label class="lb">Nom<input class="f" id="en" value="${esc(i.n)}"></label><div class="two"><label class="lb">Rayon<select class="f" id="ec">${opts(Object.keys(CAT).map(id=>({id,n:CAT[id]})),i.cat)}</select></label><label class="lb">À manger avant<input class="f" id="ee" type="date" value="${i.exp}"></label></div>
 <button class="btn alt wide">Enregistrer</button><button type="button" class="del" data-a="gone">Il n’y en a plus</button>`)},
-meal(){const m=D.m,st=[...S.items].sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')),on=n=>m.ing.some(x=>norm(x)===norm(n)),miss=missing(m),seen=new Set(),uq=st.filter(i=>!seen.has(norm(i.n))&&seen.add(norm(i.n)));
+meal(){const m=D.m,st=[...S.items].sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')),on=n=>m.ing.some(x=>norm(x)===norm(n)),miss=missing(m),abs=miss.filter(n=>!has(n)),peu=miss.filter(has),seen=new Set(),uq=st.filter(i=>!seen.has(norm(i.n))&&seen.add(norm(i.n)));
   sheet('meal',D.id?'Modifier le repas':'Prévoir un repas',`<label class="lb">On mange quoi ?<input class="f" id="mn" autocomplete="off" placeholder="Gratin, crêpes, restes…" value="${esc(m.n)}"></label>
 <div class="two"><label class="lb">Jour<input class="f" id="md" type="date" value="${m.d}"></label><label class="lb">Moment<select class="f" id="ms">${opts([{id:'midi',n:'Midi'},{id:'soir',n:'Soir'}],m.s)}</select></label></div>
-<div class="lb">Avec ce qu’on a<div class="chips">${uq.map(i=>`<button type="button" class="chip" data-a="ing" data-n="${esc(i.n)}" aria-pressed="${on(i.n)}">${art(i.n,i.cat)}${esc(i.n)}${exp(i)&&by(S.locs,i.loc)?.t==='f'?`<span class="${on(i.n)?'':'miss'}" style="font-size:13px">${exp(i)}</span>`:''}</button>`).join('')||'<p style="font-weight:400">Rien en stock pour l’instant.</p>'}</div></div>
+<div class="row"><span class="lb">Pour combien ?</span>${pas(m.p,'m')}</div>
+<div class="lb">Avec ce qu’on a<div class="chips">${uq.map(i=>`<button type="button" class="chip" data-a="ing" data-n="${esc(i.n)}" aria-pressed="${on(i.n)}">${art(i.n,i.cat)}${esc(i.n)}${tous(i.n).every(pers)?`<span style="font-size:13px;font-weight:400">pour ${fr(tous(i.n).reduce((t,x)=>t+pers(x),0))}</span>`:''}${exp(i)&&by(S.locs,i.loc)?.t==='f'?`<span class="${on(i.n)?'':'miss'}" style="font-size:13px">${exp(i)}</span>`:''}</button>`).join('')||'<p style="font-weight:400">Rien en stock pour l’instant.</p>'}</div></div>
 <div class="lb"><label for="mi">Ce qu’il faut en plus</label><div class="row"><input class="f" id="mi" autocomplete="off" enterkeyhint="done" placeholder="Riz, tomates…"><button type="button" class="ico" data-a="addi" aria-label="Ajouter cet ingrédient">${I(P.plus)}</button></div>
-${miss.length?`<div class="chips">${miss.map(n=>`<button type="button" class="chip" data-a="ing" data-n="${esc(n)}" aria-label="Retirer ${esc(n)}">${art(n,guess(n))}${esc(n)}${I(P.x,16)}</button>`).join('')}</div>`:''}</div>
+${peu.length?`<p class="miss">Pas assez : ${esc(peu.map(n=>`${n.toLowerCase()} (manque pour ${fr(manque(m,n))})`).join(', '))}</p>`:''}
+${abs.length?`<div class="chips">${abs.map(n=>`<button type="button" class="chip" data-a="ing" data-n="${esc(n)}" aria-label="Retirer ${esc(n)}">${art(n,guess(n))}${esc(n)}${I(P.x,16)}</button>`).join('')}</div>`:''}</div>
 ${miss.some(n=>!wanted(n))?`<label class="lb">Mettre ce qui manque dans<select class="f" id="ml">${opts([...S.lists,{id:'',n:'Aucune liste'}],D.l)}</select></label>`:''}
 <button class="btn wide">Enregistrer</button>${D.id?'<button type="button" class="del" data-a="delmeal">Supprimer ce repas</button>':''}`)},
-see(){const m=by(S.meals,D.id);sheet('none',m.n,`<p>${esc(dayName(m.d))}, ${m.s}</p>${m.ing.length?`<ul class="lst" style="margin:0">${m.ing.map(n=>{const i=has(n);return `<li style="min-height:50px;gap:10px">${art(n,i?.cat||guess(n))}<span style="flex:1">${esc(n)}</span><span class="${i?'':'miss'}" style="font-size:15px">${i?esc(by(S.locs,i.loc)?.n||''):wanted(n)?'dans la liste':'manque'}</span></li>`}).join('')}</ul>`:''}
+see(){const m=by(S.meals,D.id);sheet('none',m.n,`<p>${esc(dayName(m.d))}, ${m.s}${m.p?`, pour ${fr(m.p)}`:''}</p>${m.ing.length?`<ul class="lst" style="margin:0">${m.ing.map(n=>{const i=has(n),k=m.ok?0:manque(m,n);return `<li style="min-height:50px;gap:10px">${art(n,i?.cat||guess(n))}<span style="flex:1">${esc(n)}</span><span class="${i&&!k?'':'miss'}" style="font-size:15px;text-align:right">${i?esc(by(S.locs,i.loc)?.n||'')+(k?`, manque pour ${fr(k)}`:''):wanted(n)?'dans la liste':'manque'}${i&&k&&wanted(n)?' (dans la liste)':''}</span></li>`}).join('')}</ul>`:''}
 ${adm()?`${m.ok?'':'<button type="button" class="btn wide" data-a="eaten">C’est mangé</button>'}<button type="button" class="btn alt wide" data-a="editmeal">Modifier</button>`:''}`)},
-eaten(){const m=by(S.meals,D.id),L=m.ing.map(has).filter(Boolean);sheet('eaten','Qu’est-ce qui est fini ?',`${L.length?`<p>Coche ce qu’il n’y a plus : ça sort du frigo.</p><ul class="lst" style="margin:0">${L.map(i=>`<li><label><input type="checkbox" name="fin" value="${i.id}"><span>${esc(i.n)}${ql(i)?`<small>${esc(ql(i))}</small>`:''}</span></label></li>`).join('')}</ul>`:'<p>Aucun ingrédient de ce repas n’est en stock.</p>'}<button class="btn wide">Valider</button>`)},
-put(){const L=S.shop.filter(x=>x.l===lst&&x.ok);sheet('put','On range où ?',`${L.map(x=>`<div class="row"><span>${esc(x.n)}${ql(x)?' '+esc(ql(x)):''}</span><select class="f" style="width:170px" name="${x.id}" aria-label="Où ranger ${esc(x.n)}">${opts([...S.locs,{id:'',n:'Ne pas noter'}],/epi|boi|aut/.test(x.cat||guess(x.n))?'':S.locs.find(l=>l.t==='f')?.id)}</select></div>`).join('')}<button class="btn wide">Ranger</button>`)},
-shop(){const x=D.x;sheet('shopedit','Modifier',`<label class="lb">Article<input class="f" id="sn" value="${esc((x.q!==1||x.u?String(x.q).replace('.',',')+' '+(x.u?x.u+' de ':''):'')+x.n)}"></label><label class="lb">Liste<select class="f" id="sl">${opts(S.lists,x.l)}</select></label><p>Ajouté par ${esc(x.by)}</p><button class="btn wide">Enregistrer</button><button type="button" class="del" data-a="delshop">Retirer de la liste</button>`)},
+eaten(){const m=by(S.meals,D.id),L=m.ing.flatMap(n=>{let k=m.p||0;return tous(n).map(i=>{const a=pers(i),t=Math.min(a,k);k-=t;return{i,a,r:demi(a-t),v:!a||!m.p?'':t===0?'':a-t>0?'r':'f'}})});
+  sheet('eaten','Qu’est-ce qu’il reste ?',`${L.length?`<p>${m.p?`J’ai compté ${fr(m.p)} personne${m.p>1?'s':''}. Corrige si besoin.`:'Indique ce qui est fini.'}</p>${L.map(({i,a,r,v})=>`<div class="row"><span>${esc(i.n)}<small style="display:block;color:var(--mut)">${esc([ql(i),pour(i),by(S.locs,i.loc)?.n].filter(Boolean).join(', '))}</small></span><select class="f" style="width:170px" name="${i.id}" data-r="${r}" aria-label="Reste de ${esc(i.n)}">${opts([...(v==='r'?[{id:'r',n:`Reste pour ${fr(r)}`}]:[]),{id:'f',n:'Fini'},{id:'',n:'Pas touché'}],v)}</select></div>`).join('')}`:'<p>Aucun ingrédient de ce repas n’est en stock.</p>'}<button class="btn wide">Valider</button>`)},
+put(){const L=S.shop.filter(x=>x.l===lst&&x.ok);sheet('put','On range où ?',`${L.map(x=>`<div class="row"><span>${esc(x.n)}<small style="display:block;color:var(--mut)">${esc([ql(x),pour(x)].filter(Boolean).join(', '))}</small></span><select class="f" style="width:170px" name="${x.id}" aria-label="Où ranger ${esc(x.n)}">${opts([...S.locs,{id:'',n:'Ne pas noter'}],/epi|boi|aut/.test(x.cat||guess(x.n))?'':S.locs.find(l=>l.t==='f')?.id)}</select></div>`).join('')}<button class="btn wide">Ranger</button>`)},
+shop(){const x=D.x;sheet('shopedit','Modifier',`<label class="lb">Article<input class="f" id="sn" value="${esc(D.t??(x.q!==1||x.u?String(x.q).replace('.',',')+' '+(x.u?x.u+' de ':''):'')+x.n)}"></label><label class="lb">Liste<select class="f" id="sl">${opts(S.lists,x.l)}</select></label>${isP(x.u)?'':`<div class="row"><span class="lb">Pour combien ?</span>${pas(x.p,'x')}</div>`}<p>Ajouté par ${esc(x.by)}</p><button class="btn wide">Enregistrer</button><button type="button" class="del" data-a="delshop">Retirer de la liste</button>`)},
 ren(){const L=D.x,n=D.c==='loc'?S.items.filter(i=>i.loc===L.id).length:S.shop.filter(i=>i.l===L.id).length,last=S[ARR[D.c]].length<2;
   sheet('ren',L.n,`<label class="lb">Nom<input class="f" id="ln" value="${esc(L.n)}"></label><button class="btn wide">Enregistrer</button>${last?'':n?`<p>Pour pouvoir supprimer, il faut d’abord vider (${n} article${n>1?'s':''}).</p>`:'<button type="button" class="del" data-a="delren">Supprimer</button>'}`)},
 loc(){sheet('loc','Nouvel endroit',`<label class="lb">Nom<input class="f" id="ln" placeholder="Congélateur du garage"></label><label class="lb">Type<select class="f" id="lt">${opts([{id:'c',n:'Congélateur'},{id:'f',n:'Frigo'},{id:'p',n:'Placard'}],'c')}</select></label><button class="btn wide">Ajouter</button>`)},
@@ -325,14 +346,14 @@ ${adm()?`<h3>La famille</h3>${D.mb?D.mb.map(m=>`<div class="mb"><b>${esc(m.n)}${
 <div class="box"><p>Pour ouvrir l’appli sur un autre appareil, ou une fois installée sur l’écran d’accueil, entre ton code :</p><p class="code">${esc(cle.replace(/(.{4})(?=.)/g,'$1 '))}</p></div>
 <button type="button" class="del" data-a="out">${D.arm==='out'?(pend.length?'Des changements ne sont pas envoyés, quitter ?':'Vraiment déconnecter ?'):'Déconnecter cet appareil'}</button>`)}};
 const open=(k,d={})=>{D={k,...d};drawers[k]()};
-const keep=()=>{if(D?.k==='meal'){D.m.n=$('#mn').value;D.m.d=$('#md').value||D.m.d;D.m.s=$('#ms').value;if($('#ml'))D.l=$('#ml').value}else if(D?.k==='item'&&$('#en')){D.x.n=$('#en').value;D.x.cat=$('#ec').value;D.x.exp=$('#ee').value}};
+const keep=()=>{if(D?.k==='shop'&&$('#sn')){D.t=$('#sn').value;D.x.l=$('#sl').value;return}if(D?.k==='meal'){D.m.n=$('#mn').value;D.m.d=$('#md').value||D.m.d;D.m.s=$('#ms').value;if($('#ml'))D.l=$('#ml').value}else if(D?.k==='item'&&$('#en')){D.x.n=$('#en').value;D.x.cat=$('#ec').value;D.x.exp=$('#ee').value}};
 const again=()=>{const y=$('#dlg').scrollTop;drawers[D.k]();if(D.pn&&$('#pn'))$('#pn').value=D.pn;$('#dlg').scrollTop=y};
 const addIng=()=>{const e=$('#mi'),L=e.value.split(',').map(s=>s.trim()).filter(Boolean);keep();for(const t of L){const n=has(t)?.n||parse(t).n;if(!D.m.ing.some(x=>norm(x)===norm(n)))D.m.ing.push(n)}again();$('#mi').focus()};
 const r2=n=>Math.round(n*100)/100;
 /* passer d'un endroit à l'autre, en tout ou partie */
 const move=(id,to,n)=>{const i=by(S.items,id),L=by(S.locs,to),a=by(S.locs,i.loc);n=Math.min(n>0?n:i.q,i.q);
   const set=x=>{x.loc=to;if(L.t==='c'){if(a.t!=='c'){x.fz=today();x.exp=''}}else if(a.t==='c'){x.fz='';x.exp=plus(today(),2)}};
-  if(n<i.q){i.q=r2(i.q-n);const x={...i,id:uid(),q:n};set(x);S.items.push(x)}else set(i)};
+  if(n<i.q){const p=i.p?demi(i.p*n/i.q):0,x={...i,id:uid(),q:n,p};i.p=i.p?Math.max(.5,i.p-p):0;i.q=r2(i.q-n);set(x);S.items.push(x)}else set(i)};
 const A={
 undo(){if(undoOps){const o=undoOps;$('#toast').hidden=true;act('',()=>o.forEach(poser));undoOps=null}},
 ren(){open('ren',V==='frigo'?{c:'loc',x:by(S.locs,loc)}:{c:'lst',x:by(S.lists,lst)})},
@@ -344,26 +365,30 @@ async lien(b){const id=b.dataset.id,d=D;garde();if(d.arm!=='l'+id){d.arm='l'+id;
 async mbdel(b){const id=b.dataset.id,d=D;garde();if(d.arm!=='d'+id){d.arm='d'+id;return again()}d.arm='';try{await rpc('kkm_membre_retirer',{membre:id});d.neuf=null;if(D===d)membres()}catch(e){say('Ça n’a pas marché, réessaie avec du réseau.')}},
 close,week(b){from=plus(from,+b.dataset.n);render()},week0(){from=today();render()},
 loc(b){loc=b.dataset.id;render()},lst(b){lst=b.dataset.id;render()},newloc(){open('loc')},newlst(){open('lst')},
-item(b){open('item',{x:{...by(S.items,b.dataset.id)}})},shop(b){open('shop',{x:by(S.shop,b.dataset.id)})},
-q(b){keep();const x=D.x,s=step(x);x.q=Math.max(s,r2(x.q+s*b.dataset.n));again()},
+item(b){open('item',{x:{...by(S.items,b.dataset.id)}})},shop(b){open('shop',{x:{...by(S.shop,b.dataset.id)}})},
+pp(b){const t=b.dataset.t,n=+b.dataset.n,f=v=>Math.max(0,Math.min(30,n>0?Math.floor(v)+1:Math.ceil(v)-1));
+  if(t==='q'){PREF.q=f(PREF.q);pref();b.parentNode.outerHTML=pas(PREF.q,'q');return document.querySelector(`#main [data-a=pp][data-n="${n}"]`)?.focus({preventScroll:true})}
+  keep();const o=t==='m'?D.m:D.x;o.p=f(o.p||0);D.b=null;again();document.querySelector(`#dlg [data-a=pp][data-n="${n}"]`)?.focus({preventScroll:true})},
+q(b){keep();const x=D.x,s=step(x);D.b=D.b||{q:x.q,p:x.p};x.q=Math.max(s,r2(x.q+s*b.dataset.n));if(D.b.p)x.p=Math.max(.5,demi(D.b.p*x.q/D.b.q));again()},
 move(b){keep();const x=D.x,to=b.dataset.id,n=parseFloat($('#mq')?.value.replace(',','.'))||x.q,L=by(S.locs,to),was=by(S.locs,x.loc);act(L.t!=='c'&&was.t==='c'?`${x.n} : à manger sous 2 jours`:`${x.n} : rangé (${L.n})`,()=>{Object.assign(by(S.items,x.id),x);move(x.id,to,n)});close()},
 gone(){const x=D.x;act(`${x.n} retiré`,()=>{S.items=S.items.filter(i=>i.id!==x.id)});close()},
 delshop(){const x=D.x;act(`${x.n} retiré`,()=>{S.shop=S.shop.filter(i=>i.id!==x.id)});close()},
-meal(b){open('meal',{l:'s',m:{d:b.dataset.d,s:b.dataset.s,n:'',ing:[]}});if(!by(S.lists,'s'))D.l=S.lists[0].id;$('#mn').focus()},
+meal(b){open('meal',{l:'s',m:{d:b.dataset.d,s:b.dataset.s,n:'',p:PREF.m,ing:[]}});if(!by(S.lists,'s'))D.l=S.lists[0].id;$('#mn').focus()},
 see(b){open('see',{id:b.dataset.id})},eaten(){open('eaten',{id:D.id})},
 editmeal(){const m=by(S.meals,D.id);open('meal',{id:m.id,l:S.lists.at(-1).id,m:{...m,ing:[...m.ing]}})},
 ing(b){keep();const n=b.dataset.n,L=D.m.ing,i=L.findIndex(x=>norm(x)===norm(n));i<0?L.push(n):L.splice(i,1);again()},addi:addIng,
 delmeal(){const id=D.id;act('Repas supprimé',()=>{S.meals=S.meals.filter(m=>m.id!==id)});close()},
 put(){if(adm())open('put');else act('Panier vidé',()=>{S.shop=S.shop.filter(x=>!(x.l===lst&&x.ok))})}};
 const F={
-item(){const e=$('#qi');if(!e.value.trim())return;const p=parse(e.value);e.value='';const L=by(S.locs,loc);act('',()=>{const o=S.items.find(i=>i.loc===loc&&norm(i.n)===norm(p.n)&&i.u===p.u&&!i.exp);if(o)o.q=r2(o.q+p.q);else S.items.push({id:uid(),...p,loc,cat:guess(p.n),exp:'',fz:L.t==='c'?today():''})});say(`${p.n} : ajouté (${L.n})`,true)},
-shop(){const e=$('#qs');if(!e.value.trim())return;const t=e.value;e.value='';let ok;act('',()=>{ok=addShop(t,lst,S.me.n)});say(ok?`${parse(t).n} : ajouté`:`${parse(t).n} : déjà dans la liste`,ok)},
+item(){const e=$('#qi');if(!e.value.trim())return;const p=parse(e.value);e.value='';const L=by(S.locs,loc);act('',()=>{const o=S.items.find(i=>i.loc===loc&&norm(i.n)===norm(p.n)&&i.u===p.u&&!i.exp);if(o){o.q=r2(o.q+p.q);o.p=o.p&&(p.p??PREF.q)?o.p+(p.p??PREF.q):0}else S.items.push({id:uid(),p:PREF.q,...p,loc,cat:guess(p.n),exp:'',fz:L.t==='c'?today():''})});say(`${p.n} : ajouté (${L.n})`,true)},
+shop(){const e=$('#qs');if(!e.value.trim())return;const t=e.value;e.value='';let ok;act('',()=>{ok=addShop(t,lst,S.me.n,PREF.q)});say(ok?`${parse(t).n} : ajouté`:`${parse(t).n} : déjà dans la liste`,ok)},
 edit(){keep();const x=D.x;x.n=x.n.trim()||by(S.items,x.id).n;act('Enregistré',()=>Object.assign(by(S.items,x.id),x));close()},
 meal(){if($('#mi').value.trim())addIng();keep();const m=D.m,l=$('#ml')?.value;if(!m.n.trim()){if(!m.ing.length){$('#mn').focus();return}m.n=m.ing.slice(0,3).join(', ')}
-  let c=0;act('',()=>{if(D.id)Object.assign(by(S.meals,D.id),m);else S.meals.push({...m,id:uid(),ok:false});if(l)for(const n of missing(m))if(!wanted(n)&&addShop(n,l,S.me.n))c++});if(m.d<from||m.d>plus(from,7))from=m.d;close();render();say(c?`Repas prévu, ${c} article${c>1?'s':''} à acheter (${by(S.lists,l).n})`:'Repas prévu',true)},
-eaten(f){const ids=[...f.querySelectorAll(':checked')].map(e=>e.value),id=D.id;act('Bon appétit !',()=>{by(S.meals,id).ok=true;S.items=S.items.filter(i=>!ids.includes(i.id))});close()},
-put(f){act('Courses rangées',()=>{for(const s of f.querySelectorAll('select')){const x=by(S.shop,s.name),L=by(S.locs,s.value);if(L)S.items.push({id:uid(),n:x.n,q:x.q,u:x.u,cat:x.cat||guess(x.n),loc:L.id,exp:'',fz:L.t==='c'?today():''});S.shop=S.shop.filter(y=>y!==x)}});close()},
-shopedit(){const x=D.x,p=parse($('#sn').value),l=$('#sl').value;act('Enregistré',()=>Object.assign(by(S.shop,x.id),p.n?p:{},{l}));close()},
+  let c=0;act('',()=>{let v=D.id&&by(S.meals,D.id);if(v)Object.assign(v,m);else S.meals.push(v={ok:false,...m,id:D.id||uid()});if(m.p)PREF.m=m.p,pref();if(l!=='')for(const n of missing(v)){const w=wanted(n),b=Math.min(99,besoin(n));if(w){if(w.p&&b>w.p)w.p=b}else if(l&&addShop(n,l,S.me.n,b))c++}});if(m.d<from||m.d>plus(from,7))from=m.d;close();render();say(c?`Repas prévu, ${c} article${c>1?'s':''} à acheter (${by(S.lists,l).n})`:'Repas prévu',true)},
+eaten(f){const id=D.id,R=[...f.querySelectorAll('select')].map(e=>[e.name,e.value,+e.dataset.r]);act('Bon appétit !',()=>{const m=by(S.meals,id);if(m)m.ok=true;
+  for(const[k,v,r]of R){const i=by(S.items,k);if(!i)continue;if(v==='f')S.items=S.items.filter(x=>x!==i);else if(v==='r'){const a=pers(i);if(isP(i.u))i.q=r;else{const q=i.q*r/a;i.q=i.u?r2(q):Math.max(1,Math.ceil(q));i.p=r}}}});close()},
+put(f){act('Courses rangées',()=>{for(const s of f.querySelectorAll('select')){const x=by(S.shop,s.name),L=by(S.locs,s.value);if(L)S.items.push({id:uid(),n:x.n,q:x.q,u:x.u,p:x.p||0,cat:x.cat||guess(x.n),loc:L.id,exp:'',fz:L.t==='c'?today():''});S.shop=S.shop.filter(y=>y!==x)}});close()},
+shopedit(){const x=D.x,p=parse($('#sn').value),l=$('#sl').value;act('Enregistré',()=>Object.assign(by(S.shop,x.id)||{},p.n?p:{},{l,p:p.p??x.p??0}));close()},
 loc(){const n=$('#ln').value.trim(),t=$('#lt').value;if(!n)return $('#ln').focus();const id=uid();act(`${n} ajouté`,()=>{S.locs.push({id,n,t,o:Math.max(...S.locs.map(x=>x.o))+1});loc=id});close()},
 lst(){const n=$('#ln').value.trim();if(!n)return $('#ln').focus();const id=uid();act(`${n} créée`,()=>{S.lists.push({id,n,o:Math.max(...S.lists.map(x=>x.o))+1});lst=id});close()},
 ren(){const n=$('#ln').value.trim(),{c,x}=D;if(!n)return $('#ln').focus();act('Enregistré',()=>{const y=by(S[ARR[c]],x.id);if(y)y.n=n.slice(0,40)});close()},
