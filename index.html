@@ -58,8 +58,8 @@ nav svg{padding:4px 14px;width:54px;height:32px;border-radius:16px}
 .slot.no{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mut)}
 .slot.ok strong{text-decoration:line-through;opacity:.65}
 .miss{color:var(--hot);font-size:14px;font-weight:600}
-.seg{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
-.seg button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--soft);font-weight:600}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
+.seg button{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--soft);font-weight:600}
 .seg button[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
 .add{display:flex;gap:8px;padding-block:16px}
 .f,.add input{width:100%;min-height:48px;font-size:16px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
@@ -67,6 +67,7 @@ nav svg{padding:4px 14px;width:54px;height:32px;border-radius:16px}
 .fridge{background:var(--case);border-radius:30px;padding:10px;margin-bottom:24px}
 .cav{background:linear-gradient(var(--fr1),var(--fr2));border-radius:21px;padding:6px 14px 18px;overflow:hidden}
 .ice .cav{background:linear-gradient(var(--ice1),var(--ice2))}
+.bois .cav{background:linear-gradient(light-dark(#fbead2,#4a3326),light-dark(#f3d6ae,#38261c))}.bois .glass{background:light-dark(#b9793f,#8a5a30);opacity:1}
 .shelf{padding-top:14px}
 .shelf h3{font-size:17px;margin-bottom:8px}.shelf.vite h3{color:var(--hot)}
 .its{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:4px 6px;align-items:end}
@@ -186,7 +187,7 @@ const ql=x=>{const q=String(x.q).replace('.',',');return x.u?`${q} ${x.u}`:x.q>1
 const step=x=>/^(g|ml)$/.test(x.u)?50:/^(kg|l|litres?)$/.test(x.u)?.5:/^cl$/.test(x.u)?10:1;
 /* icônes d'interface */
 const I=(p,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const P={repas:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 5-4 10h4"/>',frigo:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M5 9h14M9 5v1.500M9 12v4"/>',courses:'<path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',ice:'<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10M9 3.500l3 3 3-3M9 20.500l3-3 3 3"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>'};
+const P={repas:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 5-4 10h4"/>',frigo:'<path d="M4 3v18M20 3v18M4 11h16M4 19h16M8 6v5M12 6v5M8 6h4M14 14h3v5h-3z"/>',courses:'<path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',ice:'<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10M9 3.500l3 3 3-3M9 20.500l3-3 3 3"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>'};
 /* API : fonctions kkm_* de Supabase. La clé ci-dessous est publique ; l'accès dépend de la clé personnelle. */
 const API=window.KKM_API||'https://vakrvigxjpvljgzwtudz.supabase.co/rest/v1/rpc/',PUB='sb_publishable_FJJcPRA2N96vy4N1PcrrbA_GYl1N41r';
 const KEY='kkm-app-v1',ARR={loc:'locs',lst:'lists',item:'items',meal:'meals',shop:'shop'};
@@ -227,7 +228,9 @@ async function sync(){
     if($('#dlg').open){store();return} /* feuille ouverte : on relira à la fermeture */
     const ch=since===0||r.o.length||r.moi.n!==S.me.n||r.moi.adm!==S.me.adm,av=ch&&JSON.stringify(S);
     if(since===0)S=vide();
-    S.me={n:tx(r.moi.n,30),adm:!!r.moi.adm};r.o.forEach(poser);pend.forEach(poser);trier();rev=r.rev;store();
+    S.me={n:tx(r.moi.n,30),adm:!!r.moi.adm};r.o.forEach(poser);pend.forEach(poser);trier();rev=r.rev;
+    if(S.me.adm&&S.locs.length&&!by(S.locs,'autre')){const o={k:'loc',id:'autre',d:{n:'Autre',t:'p',o:2.5}};poser(o);pend.push(o);trier()} /* endroit prévu d'office */
+    store();
     if(ch&&JSON.stringify(S)!==av){if($('#main .add input:focus')?.value)late=true;else render()}
     again1=pend.length>0;
   }catch(e){
@@ -277,12 +280,12 @@ function repas(){
 <div class="days">${days.map(d=>`<div class="day ${d===T?'now':''}"><div>${fmt(d,{weekday:'short'})}<b>${dt(d).getDate()}</b></div><div class="slots">${slot(d,'midi')}${slot(d,'soir')}</div></div>`).join('')}</div>${foot()}</div>`}
 function frigo(){
     const L=by(S.locs,loc)||S.locs[0];loc=L.id;const its=S.items.filter(i=>i.loc===loc).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')||a.n.localeCompare(b.n,'fr'));
-  const vite=L.t==='f'?its.filter(i=>i.exp&&diff(i.exp)<=3):[],rest=its.filter(i=>!vite.includes(i));
+  const vite=L.t!=='c'?its.filter(i=>i.exp&&diff(i.exp)<=3):[],rest=its.filter(i=>!vite.includes(i));
   const G=[['À manger vite',vite,'vite'],...Object.keys(CAT).map(c=>[CAT[c],rest.filter(i=>i.cat===c),''])].filter(g=>g[1].length);
-  const tile=i=>`<button class="it" data-a="item" data-id="${i.id}">${art(i.n,i.cat)}<b>${esc(i.n)}</b>${ql(i)?`<small>${esc(ql(i))}</small>`:''}${pour(i)?`<small>${pour(i)}</small>`:!pers(i)&&adm()?'<small>pour ?</small>':''}${L.t==='f'&&exp(i)?`<span class="miss">${exp(i)}</span>`:L.t==='c'&&i.fz?`<small>depuis le ${fmt(i.fz,{day:'numeric',month:'short'})}</small>`:''}</button>`;
-  return `<div class="in"><div class="bar"><h2>Ce qu’on a</h2></div><div class="seg">${S.locs.map(l=>`<button data-a="loc" data-id="${l.id}" aria-pressed="${l.id===loc}">${esc(l.n)} (${S.items.filter(i=>i.loc===l.id).length})</button>`).join('')}${adm()?`<button data-a="newloc" aria-label="Ajouter un frigo ou un congélateur">${I(P.plus,18)}</button>`:''}</div>
+  const tile=i=>`<button class="it" data-a="item" data-id="${i.id}">${art(i.n,i.cat)}<b>${esc(i.n)}</b>${ql(i)?`<small>${esc(ql(i))}</small>`:''}${pour(i)?`<small>${pour(i)}</small>`:!pers(i)&&adm()?'<small>pour ?</small>':''}${L.t!=='c'&&exp(i)?`<span class="miss">${exp(i)}</span>`:L.t==='c'&&i.fz?`<small>depuis le ${fmt(i.fz,{day:'numeric',month:'short'})}</small>`:''}</button>`;
+  return `<div class="in"><div class="bar"><h2>Réserves</h2></div><div class="seg">${S.locs.map(l=>`<button data-a="loc" data-id="${l.id}" aria-pressed="${l.id===loc}">${esc(l.n)} (${S.items.filter(i=>i.loc===l.id).length})</button>`).join('')}${adm()?`<button data-a="newloc" aria-label="Ajouter un frigo ou un congélateur">${I(P.plus,18)}</button>`:''}</div>
 ${adm()?`<form class="add" data-f="item"><input id="qi" autocomplete="off" enterkeyhint="done" placeholder="Ajouter, par exemple : 6 œufs" aria-label="Ajouter dans ${esc(L.n)}"><button class="btn" aria-label="Ajouter">${I(P.plus)}</button></form><div class="row" style="margin:-6px 0 14px;font-weight:600">Pour ${pas(PREF.q,'q')}</div>`:'<div style="height:16px"></div>'}
-<div class="fridge ${L.t==='c'?'ice':''}"><div class="cav">${G.map(([t,a,c])=>`<section class="shelf ${c}"><h3>${esc(t)}</h3><div class="its">${a.map(tile).join('')}</div><div class="glass"></div></section>`).join('')||`<div class="empty">${ART.aut}<h3>C’est vide ici</h3><p>${adm()?'Écris ce que tu as juste au-dessus, avec la quantité si tu veux.':'Rien n’a encore été rangé ici.'}</p></div>`}</div></div>${foot()}</div>`}
+<div class="fridge ${L.t==='c'?'ice':L.t==='p'?'bois':''}"><div class="cav">${G.map(([t,a,c])=>`<section class="shelf ${c}"><h3>${esc(t)}</h3><div class="its">${a.map(tile).join('')}</div><div class="glass"></div></section>`).join('')||`<div class="empty">${ART.aut}<h3>C’est vide ici</h3><p>${adm()?'Écris ce que tu as juste au-dessus, avec la quantité si tu veux.':'Rien n’a encore été rangé ici.'}</p></div>`}</div></div>${foot()}</div>`}
 function courses(){
   const L=by(S.lists,lst)||S.lists[0];lst=L.id;const all=S.shop.filter(x=>x.l===lst),todo=all.filter(x=>!x.ok),ok=all.filter(x=>x.ok);
   const li=x=>`<li><label><input type="checkbox" data-c="${x.id}" ${x.ok?'checked':''}><span>${esc(x.n)}${ql(x)||pour(x)?`<small>${esc([ql(x),pour(x)].filter(Boolean).join(', '))}</small>`:''}</span></label><span class="by" title="Ajouté par ${esc(x.by)}">${esc((x.by||'?')[0].toUpperCase())}</span><button class="ico" style="background:none" data-a="shop" data-id="${x.id}" aria-label="Modifier ${esc(x.n)}">${I(P.pen,18)}</button></li>`;
@@ -298,7 +301,7 @@ const attente=()=>`<div class="in"><div class="empty">${ART.aut}<h3>On ouvre le 
 function render(){
   late=false;T0=today();$('#nav').hidden=$('#me').hidden=!cle;
   if(!cle||!S.locs.length||!S.lists.length){$('#main').innerHTML=cle?attente():login();return}
-  $('#nav').innerHTML=[['repas','Repas'],['frigo','Frigo'],['courses','Courses']].map(([k,n])=>`<a href="#${k}" ${k===V?'aria-current="page"':''}>${I(P[k])}${n}</a>`).join('');
+  $('#nav').innerHTML=[['repas','Repas'],['frigo','Réserves'],['courses','Courses']].map(([k,n])=>`<a href="#${k}" ${k===V?'aria-current="page"':''}>${I(P[k])}${n}</a>`).join('');
   $('#me').innerHTML=`<i>${esc((S.me.n||'?')[0].toUpperCase())}</i>`;
   const a=document.activeElement?.id,q=a&&$('#main #'+a)?.value;$('#main').innerHTML={repas,frigo,courses}[V]();
   if(a==='qi'||a==='qs'){const e=$('#'+a);if(e){e.value=q||'';e.focus({preventScroll:true})}}
@@ -317,14 +320,14 @@ item(){const i=D.x,L=by(S.locs,i.loc),o=S.locs.filter(l=>l.id!==i.loc);
   sheet('edit',i.n,`<div class="row" style="justify-content:center">${art(i.n,i.cat).replace('class="c"','width="84" height="84"')}<div class="qty"><button type="button" class="ico" data-a="q" data-n="-1" aria-label="Moins">${I(P.minus)}</button><span>${esc(String(i.q).replace('.',',')+(i.u?' '+i.u:''))}</span><button type="button" class="ico" data-a="q" data-n="1" aria-label="Plus">${I(P.plus)}</button></div></div>
 ${isP(i.u)?'':`<div class="row"><span class="lb">Pour combien ?</span>${pas(i.p,'x')}</div>`}
 ${many?`<label class="lb">Quantité à déplacer<input class="f" id="mq" type="number" inputmode="decimal" min="0" step="any" max="${i.q}" value="${i.q}"></label>`:''}
-<div class="chips">${o.map(l=>`<button type="button" class="btn" style="flex:1 1 200px" data-a="move" data-id="${l.id}">${l.t==='c'?I(P.ice,20):''}Passer au ${esc(l.n.toLowerCase())}</button>`).join('')}</div>
+<div class="chips">${o.map(l=>`<button type="button" class="btn" style="flex:1 1 200px" data-a="move" data-id="${l.id}">${l.t==='c'?I(P.ice,20):''}${/^(frigo|cong)/i.test(l.n)?`Passer au ${esc(l.n.toLowerCase())}`:`Déplacer vers « ${esc(l.n)} »`}</button>`).join('')}</div>
 <label class="lb">Nom<input class="f" id="en" value="${esc(i.n)}"></label><div class="two"><label class="lb">Rayon<select class="f" id="ec">${opts(Object.keys(CAT).map(id=>({id,n:CAT[id]})),i.cat)}</select></label><label class="lb">À manger avant<input class="f" id="ee" type="date" value="${i.exp}"></label></div>
 <button class="btn alt wide">Enregistrer</button><button type="button" class="del" data-a="gone">Il n’y en a plus</button>`)},
 meal(){const m=D.m,st=[...S.items].sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')),on=n=>m.ing.some(x=>norm(x)===norm(n)),miss=missing(m),abs=miss.filter(n=>!has(n)),peu=miss.filter(has),seen=new Set(),uq=st.filter(i=>!seen.has(norm(i.n))&&seen.add(norm(i.n)));
   sheet('meal',D.id?'Modifier le repas':'Prévoir un repas',`<label class="lb">On mange quoi ?<input class="f" id="mn" autocomplete="off" placeholder="Gratin, crêpes, restes…" value="${esc(m.n)}"></label>
 <div class="two"><label class="lb">Jour<input class="f" id="md" type="date" value="${m.d}"></label><label class="lb">Moment<select class="f" id="ms">${opts([{id:'midi',n:'Midi'},{id:'soir',n:'Soir'}],m.s)}</select></label></div>
 <div class="row"><span class="lb">Pour combien ?</span>${pas(m.p,'m')}</div>
-<div class="lb">Avec ce qu’on a<div class="chips">${uq.map(i=>`<button type="button" class="chip" data-a="ing" data-n="${esc(i.n)}" aria-pressed="${on(i.n)}">${art(i.n,i.cat)}${esc(i.n)}${tous(i.n).every(pers)?`<span style="font-size:13px;font-weight:400">pour ${fr(tous(i.n).reduce((t,x)=>t+pers(x),0))}</span>`:''}${exp(i)&&by(S.locs,i.loc)?.t==='f'?`<span class="${on(i.n)?'':'miss'}" style="font-size:13px">${exp(i)}</span>`:''}</button>`).join('')||'<p style="font-weight:400">Rien en stock pour l’instant.</p>'}</div></div>
+<div class="lb">Avec ce qu’on a<div class="chips">${uq.map(i=>`<button type="button" class="chip" data-a="ing" data-n="${esc(i.n)}" aria-pressed="${on(i.n)}">${art(i.n,i.cat)}${esc(i.n)}${tous(i.n).every(pers)?`<span style="font-size:13px;font-weight:400">pour ${fr(tous(i.n).reduce((t,x)=>t+pers(x),0))}</span>`:''}${exp(i)&&by(S.locs,i.loc)?.t!=='c'?`<span class="${on(i.n)?'':'miss'}" style="font-size:13px">${exp(i)}</span>`:''}</button>`).join('')||'<p style="font-weight:400">Rien en stock pour l’instant.</p>'}</div></div>
 <div class="lb"><label for="mi">Ce qu’il faut en plus</label><div class="row"><input class="f" id="mi" autocomplete="off" enterkeyhint="done" placeholder="Riz, tomates…"><button type="button" class="ico" data-a="addi" aria-label="Ajouter cet ingrédient">${I(P.plus)}</button></div>
 ${peu.length?`<p class="miss">Pas assez : ${esc(peu.map(n=>`${n.toLowerCase()} (manque pour ${fr(manque(m,n))})`).join(', '))}</p>`:''}
 ${abs.length?`<div class="chips">${abs.map(n=>`<button type="button" class="chip" data-a="ing" data-n="${esc(n)}" aria-label="Retirer ${esc(n)}">${art(n,guess(n))}${esc(n)}${I(P.x,16)}</button>`).join('')}</div>`:''}</div>
@@ -334,15 +337,15 @@ see(){const m=by(S.meals,D.id);sheet('none',m.n,`<p>${esc(dayName(m.d))}, ${m.s}
 ${adm()?`${m.ok?'':'<button type="button" class="btn wide" data-a="eaten">C’est mangé</button>'}<button type="button" class="btn alt wide" data-a="editmeal">Modifier</button>`:''}`)},
 eaten(){const m=by(S.meals,D.id),L=m.ing.flatMap(n=>{let k=m.p||0;return tous(n).map(i=>{const a=pers(i),t=Math.min(a,k);k-=t;return{i,a,r:demi(a-t),v:!a||!m.p?'':t===0?'':a-t>0?'r':'f'}})});
   sheet('eaten','Qu’est-ce qu’il reste ?',`${L.length?`<p>${m.p?`J’ai compté ${fr(m.p)} personne${m.p>1?'s':''}. Corrige si besoin.`:'Indique ce qui est fini.'}</p>${L.map(({i,a,r,v})=>`<div class="row"><span>${esc(i.n)}<small style="display:block;color:var(--mut)">${esc([ql(i),pour(i),by(S.locs,i.loc)?.n].filter(Boolean).join(', '))}</small></span><select class="f" style="width:170px" name="${i.id}" data-r="${r}" aria-label="Reste de ${esc(i.n)}">${opts([...(v==='r'?[{id:'r',n:`Reste pour ${fr(r)}`}]:[]),{id:'f',n:'Fini'},{id:'',n:'Pas touché'}],v)}</select></div>`).join('')}`:'<p>Aucun ingrédient de ce repas n’est en stock.</p>'}<button class="btn wide">Valider</button>`)},
-put(){const L=S.shop.filter(x=>x.l===lst&&x.ok);sheet('put','On range où ?',`${L.map(x=>`<div class="row"><span>${esc(x.n)}<small style="display:block;color:var(--mut)">${esc([ql(x),pour(x)].filter(Boolean).join(', '))}</small></span><select class="f" style="width:170px" name="${x.id}" aria-label="Où ranger ${esc(x.n)}">${opts([...S.locs,{id:'',n:'Ne pas noter'}],/epi|boi|aut/.test(x.cat||guess(x.n))?'':S.locs.find(l=>l.t==='f')?.id)}</select></div>`).join('')}<button class="btn wide">Ranger</button>`)},
+put(){const L=S.shop.filter(x=>x.l===lst&&x.ok);sheet('put','On range où ?',`${L.map(x=>`<div class="row"><span>${esc(x.n)}<small style="display:block;color:var(--mut)">${esc([ql(x),pour(x)].filter(Boolean).join(', '))}</small></span><select class="f" style="width:170px" name="${x.id}" aria-label="Où ranger ${esc(x.n)}">${opts([...S.locs,{id:'',n:'Ne pas noter'}],/epi|boi|aut/.test(x.cat||guess(x.n))?(by(S.locs,'autre')?.id||''):S.locs.find(l=>l.t==='f')?.id)}</select></div>`).join('')}<button class="btn wide">Ranger</button>`)},
 shop(){const x=D.x;sheet('shopedit','Modifier',`<label class="lb">Article<input class="f" id="sn" value="${esc(D.t??(x.q!==1||x.u?String(x.q).replace('.',',')+' '+(x.u?x.u+' de ':''):'')+x.n)}"></label><label class="lb">Liste<select class="f" id="sl">${opts(S.lists,x.l)}</select></label>${isP(x.u)?'':`<div class="row"><span class="lb">Pour combien ?</span>${pas(x.p,'x')}</div>`}<p>Ajouté par ${esc(x.by)}</p><button class="btn wide">Enregistrer</button><button type="button" class="del" data-a="delshop">Retirer de la liste</button>`)},
-ren(){const L=D.x,n=D.c==='loc'?S.items.filter(i=>i.loc===L.id).length:S.shop.filter(i=>i.l===L.id).length,last=S[ARR[D.c]].length<2;
+ren(){const L=D.x,n=D.c==='loc'?S.items.filter(i=>i.loc===L.id).length:S.shop.filter(i=>i.l===L.id).length,last=S[ARR[D.c]].length<2||L.id==='autre';
   sheet('ren',L.n,`<label class="lb">Nom<input class="f" id="ln" value="${esc(L.n)}"></label><button class="btn wide">Enregistrer</button>${last?'':n?`<p>Pour pouvoir supprimer, il faut d’abord vider (${n} article${n>1?'s':''}).</p>`:'<button type="button" class="del" data-a="delren">Supprimer</button>'}`)},
-loc(){sheet('loc','Nouvel endroit',`<label class="lb">Nom<input class="f" id="ln" placeholder="Congélateur du garage"></label><label class="lb">Type<select class="f" id="lt">${opts([{id:'c',n:'Congélateur'},{id:'f',n:'Frigo'},{id:'p',n:'Placard'}],'c')}</select></label><button class="btn wide">Ajouter</button>`)},
+loc(){sheet('loc','Nouvel endroit',`<label class="lb">Nom<input class="f" id="ln" placeholder="Congélateur du garage"></label><label class="lb">Type<select class="f" id="lt">${opts([{id:'c',n:'Congélateur'},{id:'f',n:'Frigo'},{id:'p',n:'Autre (placard, cave…)'}],'c')}</select></label><button class="btn wide">Ajouter</button>`)},
 lst(){sheet('lst','Nouvelle liste',`<label class="lb">Nom<input class="f" id="ln" placeholder="Boulangerie"></label><button class="btn wide">Créer</button>`)},
 me(){const N=D.neuf;sheet('me',S.me.n||'Mon accès',`${N?`<div class="box"><p><b>Le lien de ${esc(N.n)}</b><br>Il donne accès à l’appli : envoie-le seulement à cette personne. Il ne sera plus affiché ensuite.</p><input class="f" id="nl" readonly value="${esc(N.u)}"><div class="chips"><button type="button" class="btn" data-a="copy">Copier le lien</button>${navigator.share?'<button type="button" class="btn alt" data-a="share">Envoyer</button>':''}</div></div>`:''}
 ${adm()?`<h3>La famille</h3>${D.mb?D.mb.map(m=>`<div class="mb"><b>${esc(m.n)}${m.moi?' (toi)':''}<small>${m.adm?'gère tout':'voit tout, ajoute aux courses'}</small></b><button type="button" class="lk" data-a="lien" data-id="${esc(m.id)}">${D.arm==='l'+m.id?'L’ancien lien sera coupé, continuer ?':'Nouveau lien'}</button>${m.moi?'':`<button type="button" class="del" data-a="mbdel" data-id="${esc(m.id)}">${D.arm==='d'+m.id?'Vraiment retirer ?':'Retirer'}</button>`}</div>`).join(''):`<p>${esc(D.err||'Chargement…')}</p>`}
-<label class="lb">Ajouter quelqu’un<input class="f" id="pn" maxlength="30" autocomplete="off" placeholder="Prénom"></label><label class="lb">Peut faire quoi<select class="f" id="pr">${opts([{id:'',n:'Voir tout, ajouter aux courses'},{id:'1',n:'Tout gérer'}],D.pr||'')}</select></label><button class="btn wide">Créer son lien</button>`:'<p>Tu peux voir le frigo et les repas, et ajouter ce que tu veux aux courses.</p>'}
+<label class="lb">Ajouter quelqu’un<input class="f" id="pn" maxlength="30" autocomplete="off" placeholder="Prénom"></label><label class="lb">Peut faire quoi<select class="f" id="pr">${opts([{id:'',n:'Voir tout, ajouter aux courses'},{id:'1',n:'Tout gérer'}],D.pr||'')}</select></label><button class="btn wide">Créer son lien</button>`:'<p>Tu peux voir les réserves et les repas, et ajouter ce que tu veux aux courses.</p>'}
 <div class="box"><p>Pour ouvrir l’appli sur un autre appareil, ou une fois installée sur l’écran d’accueil, entre ton code :</p><p class="code">${esc(cle.replace(/(.{4})(?=.)/g,'$1 '))}</p></div>
 <button type="button" class="del" data-a="out">${D.arm==='out'?(pend.length?'Des changements ne sont pas envoyés, quitter ?':'Vraiment déconnecter ?'):'Déconnecter cet appareil'}</button>`)}};
 const open=(k,d={})=>{D={k,...d};drawers[k]()};

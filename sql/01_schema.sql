@@ -120,6 +120,7 @@ do $$ declare f regprocedure; begin
 insert into kkm.objets(k, id, d, rev) values
  ('loc','f','{"n":"Frigo","t":"f","o":1}', nextval('kkm.rev')),
  ('loc','c','{"n":"Congélateur","t":"c","o":2}', nextval('kkm.rev')),
+ ('loc','autre','{"n":"Autre","t":"p","o":2.5}', nextval('kkm.rev')),
  ('lst','m','{"n":"Marché","o":1}', nextval('kkm.rev')),
  ('lst','s','{"n":"Supermarché","o":2}', nextval('kkm.rev'));
 
