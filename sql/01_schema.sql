@@ -1,7 +1,8 @@
 -- KesKonMange : tout vit dans le schéma « kkm », jamais exposé par l'API.
 -- Seules les fonctions public.kkm_* sont appelables, et chacune vérifie la clé de la personne.
-create schema if not exists kkm;
-comment on schema kkm is 'Appli KesKonMange (données réelles de la famille). Sans rapport avec le volley : ne pas supprimer lors d''une remise à zéro de la preprod.';
+create extension if not exists pgcrypto with schema extensions;
+create schema kkm;
+comment on schema kkm is 'Appli KesKonMange (données de la famille)';
 revoke all on schema kkm from public, anon, authenticated;
 
 create table kkm.membres(
@@ -121,3 +122,9 @@ insert into kkm.objets(k, id, d, rev) values
  ('loc','c','{"n":"Congélateur","t":"c","o":2}', nextval('kkm.rev')),
  ('lst','m','{"n":"Marché","o":1}', nextval('kkm.rev')),
  ('lst','s','{"n":"Supermarché","o":2}', nextval('kkm.rev'));
+
+-- Première personne, qui gère tout. Le résultat affiche son lien personnel : à garder pour elle.
+-- Pour un autre prénom ou une autre adresse, changer 'Seb' et l'adresse ci-dessous.
+with c as materialized (select kkm.nouvelle_cle() as k),
+     m as (insert into kkm.membres(nom, admin, cle_hash) select 'Seb', true, kkm.hash(k) from c returning id)
+select 'https://malikoom.github.io/keskonmange/#cle=' || c.k as ton_lien from c, m;
